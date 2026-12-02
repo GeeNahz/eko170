@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `/shop`'s size pickers now show a "View size guide" dropdown under
+  Jersey, Short-Finger Gloves, Bib Shorts, and Socks, with a full
+  measurement table (and an EU/Asia badge noting which sizing
+  standard it uses) — previously only Socks showed any figures at
+  all, and the badge sat ambiguously next to the item name rather
+  than the table it describes.
+
+### Changed
+- Short-Finger Gloves' measurements corrected to the client's latest
+  Monton MT018 reference chart: flat half-measurements (Palm width,
+  Palm length, Wrist width, Thumb length) in place of the previous
+  circumference-style figures, and only S/M/L/XL offered (XS/2XL are
+  not supplied).
+
 ## [1.5.0] - 2026-11-25
 
 ### Added

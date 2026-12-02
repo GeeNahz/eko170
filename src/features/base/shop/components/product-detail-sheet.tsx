@@ -5,6 +5,12 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -175,11 +181,6 @@ function DetailBody({
                     )}
                   >
                     {row.size}
-                    {activeGuide[group.key].id === "guide-socks" && (
-                      <span className="font-sans text-[9px] font-normal normal-case opacity-70">
-                        {row.values[0]}
-                      </span>
-                    )}
                     {remaining !== undefined && (
                       <span className="font-sans text-[9px] font-normal normal-case opacity-80">
                         {soldOut ? "Sold out" : `${remaining} left`}
@@ -189,6 +190,67 @@ function DetailBody({
                 );
               })}
             </div>
+
+            <Accordion className="mt-2">
+              <AccordionItem value="size-guide">
+                <AccordionTrigger className="py-1 font-sans text-xs font-semibold text-brand-green hover:no-underline">
+                  <span className="flex items-center gap-2">
+                    View size guide
+                    {activeGuide[group.key].sizeSystem && (
+                      <span className="rounded-full border border-brand-cream-border px-2 py-0.5 font-mono text-[9px] font-semibold tracking-wide text-gray-500 uppercase">
+                        {activeGuide[group.key].sizeSystem}
+                      </span>
+                    )}
+                  </span>
+                </AccordionTrigger>
+                <AccordionContent className="pt-2">
+                  <div className="overflow-x-auto rounded-xl border border-brand-cream-border">
+                    <table className="w-full min-w-max border-collapse text-left">
+                      <thead>
+                        <tr className="bg-brand-cream">
+                          <th className="px-3 py-2 font-sans text-[11px] font-semibold tracking-wide text-gray-500 uppercase">
+                            Size
+                          </th>
+                          {activeGuide[group.key].columns.map((column) => (
+                            <th
+                              key={column}
+                              className="px-3 py-2 font-sans text-[11px] font-semibold tracking-wide text-gray-500 uppercase"
+                            >
+                              {column}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {activeGuide[group.key].rows.map((row) => (
+                          <tr
+                            key={row.size}
+                            className="border-t border-brand-cream-border"
+                          >
+                            <td className="px-3 py-2 font-sans text-xs font-semibold text-brand-teal">
+                              {row.size}
+                            </td>
+                            {row.values.map((value, i) => (
+                              <td
+                                key={i}
+                                className="px-3 py-2 font-sans text-xs text-gray-600"
+                              >
+                                {value}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {activeGuide[group.key].note && (
+                    <p className="mt-2 font-sans text-[11px] leading-relaxed text-gray-400">
+                      {activeGuide[group.key].note}
+                    </p>
+                  )}
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
           </div>
         ))}
       </div>
