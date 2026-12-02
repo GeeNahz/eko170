@@ -26,13 +26,18 @@ export function groupGuides(guides: SizeGuide[]) {
 
 // "Jersey — Men's" -> "Men's" — only meaningful for a grouped guide
 // (one of several alternatives); an ungrouped guide has nothing to
-// disambiguate, so there's no variant.
+// disambiguate, so there's no variant. The label's own dash wins when
+// present (that's the Men's/Women's style axis — both of those
+// guides share one `sizeSystem`, so `sizeSystem` must NOT override it
+// here); `sizeSystem` is only the fallback, for a future group whose
+// alternatives differ by sizing standard (e.g. an EU vs Asia pair)
+// rather than by a named dash suffix.
 export function variantLabel(
   guide: SizeGuide,
   groupSize: number,
 ): string | undefined {
   if (groupSize <= 1) return undefined;
-  return guide.label.split("—")[1]?.trim() ?? guide.label;
+  return guide.label.split("—")[1]?.trim() ?? guide.sizeSystem ?? guide.label;
 }
 
 // The one key format used everywhere stock is looked up or stored —
