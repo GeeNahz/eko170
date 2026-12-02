@@ -7,7 +7,8 @@ import type { ShopProduct, SizeGuide } from "./types";
 const BIB_SHORTS_SIZE_GUIDE: SizeGuide = {
   id: "guide-bib-shorts",
   label: "Bib Shorts — Men & Women",
-  note: "Monton YS2253M · same men's sizing for both genders · cm, unstretched garment",
+  note: "Monton YS2253M · same men's sizing for both genders · cm, unstretched garment · longer-leg option: stock inseam + 3.5cm",
+  sizeSystem: "Asia",
   columns: ["Flat half-waist width", "Flat half-hip width", "Finished inseam"],
   rows: [
     { size: "S", values: ["32", "34", "26.5"] },
@@ -23,7 +24,8 @@ const MENS_JERSEY_SIZE_GUIDE: SizeGuide = {
   id: "guide-mens-jersey",
   label: "Jersey — Men's",
   group: "jersey",
-  note: "Monton YS8206M · cm, garment measurements",
+  note: "Monton YS8206M · cm, garment measurements · custom lengths available, subject to Monton production confirmation",
+  sizeSystem: "Asia",
   columns: ["Flat half-chest width", "Front zipper length", "Back length"],
   rows: [
     { size: "S", values: ["37.5", "46", "57.5"] },
@@ -39,7 +41,8 @@ const WOMENS_JERSEY_SIZE_GUIDE: SizeGuide = {
   id: "guide-womens-jersey",
   label: "Jersey — Women's",
   group: "jersey",
-  note: "Monton YS8206W · cm, garment measurements",
+  note: "Monton YS8206W · cm, garment measurements · standard torso dimensions (men's custom-length option doesn't apply)",
+  sizeSystem: "Asia",
   columns: ["Flat half-chest width", "Front zipper length", "Back length"],
   rows: [
     { size: "XS", values: ["34.5", "38", "48"] },
@@ -54,22 +57,22 @@ const WOMENS_JERSEY_SIZE_GUIDE: SizeGuide = {
 const GLOVES_SIZE_GUIDE: SizeGuide = {
   id: "guide-gloves",
   label: "Short-Finger Gloves",
-  note: "Revised Monton size chart · cm",
-  columns: ["Glove length", "Palm measurement", "Wrist measurement", "Thumb length"],
+  note: "Monton MT018 · flat glove measurements, cm · glove dimensions, not hand circumference · XS/2XL not supplied",
+  sizeSystem: "Asia",
+  columns: ["Palm width", "Palm length", "Wrist width", "Thumb length"],
   rows: [
-    { size: "XS", values: ["14.6", "18.6", "13.2", "2.6"] },
-    { size: "S", values: ["15.2", "19.4", "14.0", "2.7"] },
-    { size: "M", values: ["15.8", "20.2", "14.8", "2.8"] },
-    { size: "L", values: ["16.4", "21.0", "15.6", "2.9"] },
-    { size: "XL", values: ["17.0", "21.8", "16.4", "3.0"] },
-    { size: "XXL", values: ["17.6", "22.6", "17.2", "3.1"] },
+    { size: "S", values: ["9.7", "15.2", "7.0", "2.7"] },
+    { size: "M", values: ["10.1", "15.8", "7.4", "2.8"] },
+    { size: "L", values: ["10.5", "16.4", "7.8", "2.9"] },
+    { size: "XL", values: ["10.9", "17.0", "8.2", "3.0"] },
   ],
 };
 
 const SOCKS_SIZE_GUIDE: SizeGuide = {
   id: "guide-socks",
   label: "Socks",
-  note: "Monton YS9940E · choose by EU shoe size",
+  note: "Monton YS9940E · choose by EU shoe size · EU 39 or 42, confirm preferred fit before ordering · outside EU 36–45, contact the organiser",
+  sizeSystem: "EU",
   columns: ["EU shoe size"],
   rows: [
     { size: "S", values: ["36–39"] },

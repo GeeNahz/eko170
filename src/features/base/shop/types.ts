@@ -3,6 +3,12 @@ export type SizeGuideRow = {
   values: string[];
 };
 
+// The sizing standard a guide's figures are drawn from. Shown to the
+// buyer as a small badge next to the size picker so they know what
+// they're reading — distinct from `group`, which is about which
+// *pattern* (Men's/Women's) to pick, not which *standard* it's sized to.
+export type SizeSystem = "EU" | "Asia";
+
 export type SizeGuide = {
   id: string;
   label: string;
@@ -10,8 +16,12 @@ export type SizeGuide = {
   // Guides sharing a group are alternatives — e.g. the two jersey
   // guides share group "jersey", since a buyer picks Men's OR
   // Women's, not both. Guides with no group are always required
-  // on their own (gloves, socks, bib shorts).
+  // on their own (gloves, socks, bib shorts). The same mechanism
+  // covers EU-vs-Asia alternatives once an item has both: two guides
+  // sharing a group, each with its own `sizeSystem`, render as a
+  // toggle automatically — see `variantLabel` in `lib/size-guides.ts`.
   group?: string;
+  sizeSystem?: SizeSystem;
   columns: string[];
   rows: SizeGuideRow[];
 };
