@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-02
+
 ### Added
 - `/shop`'s size pickers now show a "View size guide" dropdown under
   Jersey, Short-Finger Gloves, Bib Shorts, and Socks, with a full
