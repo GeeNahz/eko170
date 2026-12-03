@@ -115,7 +115,7 @@ export const STUB_PRODUCTS: ShopProduct[] = [
     category: "Bundle",
     description:
       "The full Rider Bundle (jersey, gloves, socks) plus the Flux Block Bib Shorts.",
-    savings: "Save ₦5,000 vs buying separately",
+    savingsValue: 5000,
     sizeGuides: [
       MENS_JERSEY_SIZE_GUIDE,
       WOMENS_JERSEY_SIZE_GUIDE,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -24,6 +24,8 @@ import {
 } from "@/components/ui/sheet";
 import type { CartItem, CartItemSelection, ShopProduct, SizeGuide } from "../types";
 import { groupGuides, stockKey, variantLabel } from "../lib/size-guides";
+import { convertAmount, formatMoney } from "../../lib/currency";
+import { useCurrency } from "../../lib/client/use-currency";
 
 function DetailBody({
   product,
@@ -44,6 +46,19 @@ function DetailBody({
   singleActionLabel: string;
   stock?: Record<string, number> | null;
 }) {
+  const { currency, rate } = useCurrency();
+  const price = formatMoney(
+    convertAmount(product.priceValue, currency, rate),
+    currency,
+  );
+  const savings =
+    product.savingsValue !== undefined
+      ? `Save ${formatMoney(
+          convertAmount(product.savingsValue, currency, rate),
+          currency,
+        )} vs buying separately`
+      : undefined;
+
   const guideGroups = useMemo(() => groupGuides(product.sizeGuides), [product]);
 
   // One active guide per group (for alternatives, which guide is
@@ -53,12 +68,18 @@ function DetailBody({
   );
   const [size, setSize] = useState<Record<string, string>>({});
 
-  useEffect(() => {
+  // Resets selections when the product changes — adjusted during
+  // render (React's documented pattern for "resetting state when a
+  // prop changes") rather than in an effect, since setState inside an
+  // effect body causes an extra, avoidable render pass.
+  const [prevGuideGroups, setPrevGuideGroups] = useState(guideGroups);
+  if (guideGroups !== prevGuideGroups) {
+    setPrevGuideGroups(guideGroups);
     setActiveGuide(
       Object.fromEntries(guideGroups.map((g) => [g.key, g.options[0]])),
     );
     setSize({});
-  }, [guideGroups]);
+  }
 
   const allSelected = guideGroups.every((g) => size[g.key]);
 
@@ -104,11 +125,11 @@ function DetailBody({
 
       <div className="flex items-baseline gap-2">
         <span className="font-sans text-lg font-semibold text-brand-green">
-          {product.price}
+          {price}
         </span>
-        {product.savings && (
+        {savings && (
           <span className="font-sans text-xs font-semibold text-brand-yellow">
-            {product.savings}
+            {savings}
           </span>
         )}
       </div>

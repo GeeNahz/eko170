@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import type { ActionResponse } from "@/lib/types";
 import type { CartItem } from "../../shop/types";
+import type { Currency } from "../../lib/currency";
 import { EMAIL_PATTERN, FIELD_LABELS, REQUIRED_FIELDS } from "../constants";
 import { RegisterService } from "./service";
 import type {
@@ -14,13 +15,14 @@ import type {
 export type RegisterActionInput = {
   values: RegistrationFormValues;
   merchCart?: CartItem[];
+  currency: Currency;
 };
 
 export async function registerAction(
   _prevState: ActionResponse<RegistrationSuccess> | null,
   input: RegisterActionInput,
 ): Promise<ActionResponse<RegistrationSuccess>> {
-  const { values, merchCart = [] } = input;
+  const { values, merchCart = [], currency } = input;
   // Client-side (React Hook Form) already validates this exact shape —
   // this is defense in depth, never trust that a form submission on the
   // wire actually went through the client validation.
@@ -45,7 +47,11 @@ export async function registerAction(
 
   let link: string;
   try {
-    link = await RegisterService.initiateRegistrationPayment(values, merchCart);
+    link = await RegisterService.initiateRegistrationPayment(
+      values,
+      merchCart,
+      currency,
+    );
   } catch (error) {
     console.error("[register] payment initiation failed", error);
     return {

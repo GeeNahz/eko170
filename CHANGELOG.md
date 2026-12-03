@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-03
+
+### Added
+- Site-wide NGN/USD currency toggle (registration fee, merch upsell,
+  `/shop`, Home's fees section, the shop order confirmation email),
+  persisted per-browser via `localStorage` and backed by
+  ExchangeRate-API's live rate with a ₦1,410/$1 fallback — lets riders
+  actually pay in USD, which Paystack's international payments require
+  even with the dashboard feature enabled. A 2% buffer is applied on
+  top of the fetched rate for USD conversions, to guard against FX
+  slippage and card-processing fees; NGN prices are unaffected.
+
+### Fixed
+- Registration and shop payment verification no longer hard-rejects
+  any non-NGN transaction — a successful USD charge was previously
+  treated as invalid, with no Sheet row or confirmation email sent.
+
 ## [1.6.0] - 2026-12-02
 
 ### Added

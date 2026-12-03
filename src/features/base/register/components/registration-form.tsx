@@ -9,6 +9,7 @@ import {
 } from "react";
 import {
   useForm,
+  useWatch,
   type FieldError,
   type UseFormRegister,
 } from "react-hook-form";
@@ -34,6 +35,9 @@ import { registerAction } from "../server/actions";
 import type { RegistrationFormValues } from "../types";
 import { MedicalWaiverDialog } from "./medical-waiver-dialog";
 import { MerchUpsellSection } from "./merch-upsell-section";
+import { convertAmount, formatMoney } from "../../lib/currency";
+import { useCurrency } from "../../lib/client/use-currency";
+import { CurrencyToggle } from "../../lib/components/currency-toggle";
 
 const inputClassName =
   "h-auto rounded-[10px] border-brand-cream-border px-4 py-3.5 font-sans text-[15px] text-brand-teal focus-visible:border-brand-green focus-visible:ring-brand-green/12";
@@ -161,16 +165,21 @@ export function RegistrationForm({
   merchStock?: Record<string, number> | null;
 }) {
   const [state, formAction, isPending] = useActionState(registerAction, null);
+  const { currency, rate } = useCurrency();
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     formState: { errors },
   } = useForm<RegistrationFormValues>({
     defaultValues: state?.status === "error" ? state.values : undefined,
   });
 
-  const selectedDistance = watch("distance");
+  // useWatch (not form.watch()) — it returns the field's value
+  // directly via a stable subscription rather than through watch()'s
+  // unstable function reference, which is what the React Compiler
+  // can't safely memoize (see react-hooks/incompatible-library).
+  const selectedDistance = useWatch({ control, name: "distance" });
   const fee = resolveDistancePrice(selectedDistance);
   const earlyBird = DISTANCE_PRICES[selectedDistance]?.earlyBird;
   const earlyBirdActive = earlyBird && new Date() < new Date(earlyBird.endsAt);
@@ -184,7 +193,8 @@ export function RegistrationForm({
   // rider has entered their email in the form above — same posture as
   // /shop's ?email= gate, just sourced from this form's own field
   // instead of a query param.
-  const hasEmailAccess = Boolean(watch("email")?.trim());
+  const emailValue = useWatch({ control, name: "email" });
+  const hasEmailAccess = Boolean(emailValue?.trim());
 
   const [waiverOpen, setWaiverOpen] = useState(false);
   const [waiverAgreed, setWaiverAgreed] = useState(false);
@@ -213,6 +223,7 @@ export function RegistrationForm({
                 medicalWaiverAgreed: waiverAgreed ? "true" : "false",
               },
               merchCart,
+              currency,
             }),
           ),
         )}
@@ -221,13 +232,16 @@ export function RegistrationForm({
       >
         <EarlyBirdBanner />
 
-        <div className="flex items-center justify-between rounded-[14px] border border-brand-cream-border bg-white px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-brand-cream-border bg-white px-5 py-4">
           <span className="font-mono text-[11px] tracking-wide text-gray-500 uppercase">
             Registration Fee
           </span>
-          <span className="font-sans text-base font-bold text-brand-teal">
-            ₦{flatFee.toLocaleString("en-NG")}
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="font-sans text-base font-bold text-brand-teal">
+              {formatMoney(convertAmount(flatFee, currency, rate), currency)}
+            </span>
+            <CurrencyToggle />
+          </div>
         </div>
 
         <FormSection title="Personal Information">
@@ -386,7 +400,9 @@ export function RegistrationForm({
                 Registration Fee
               </span>
               <span className="font-sans text-base font-bold text-brand-teal">
-                {fee ? `₦${fee.toLocaleString("en-NG")}` : "Choose a distance"}
+                {fee
+                  ? formatMoney(convertAmount(fee, currency, rate), currency)
+                  : "Choose a distance"}
               </span>
             </div>
             {merchTotal > 0 && (
@@ -395,7 +411,7 @@ export function RegistrationForm({
                   Merch
                 </span>
                 <span className="font-sans text-base font-bold text-brand-teal">
-                  ₦{merchTotal.toLocaleString("en-NG")}
+                  {formatMoney(convertAmount(merchTotal, currency, rate), currency)}
                 </span>
               </div>
             )}
@@ -411,7 +427,7 @@ export function RegistrationForm({
                   Total
                 </span>
                 <span className="font-sans text-lg font-bold text-brand-teal">
-                  ₦{grandTotal.toLocaleString("en-NG")}
+                  {formatMoney(convertAmount(grandTotal, currency, rate), currency)}
                 </span>
               </div>
             )}
