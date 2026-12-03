@@ -3,6 +3,8 @@ import { postToSheet } from "../../lib/server/sheets-client";
 import { getActiveGateway } from "../../lib/server/payment";
 import { sendRegistrationConfirmationEmail } from "../../lib/server/email-client";
 import { SITE_URL } from "../../lib/constants";
+import { getUsdToNgnRate } from "../../lib/server/fx";
+import { convertAmount, type Currency } from "../../lib/currency";
 import { cartTotal, ShopService } from "../../shop/server/service";
 import type { CartItem } from "../../shop/types";
 import { resolveDistancePrice } from "../constants";
@@ -19,9 +21,12 @@ export const RegisterService = {
   // there's nothing else to persist before redirecting: once the rider
   // pays, the gateway hands all of it straight back on verify.
   //
-  // The resolved amount is snapshotted into `meta.amount` here, at
-  // initiation time — verification must check against this snapshot,
-  // not re-resolve the price from scratch (see verifyRegistrationPayment).
+  // The resolved amount AND currency are snapshotted into `meta` here,
+  // at initiation time — verification must check against this
+  // snapshot, not re-resolve either from scratch (see
+  // verifyRegistrationPayment). All prices in this codebase are
+  // tracked in NGN; a USD charge is only ever derived from that NGN
+  // figure via the live/fallback rate, never trusted from the client.
   //
   // `merchCart` is the optional upsell pick (see
   // register/components/merch-upsell-section.tsx) — when present, its
@@ -30,19 +35,29 @@ export const RegisterService = {
   async initiateRegistrationPayment(
     values: RegistrationFormValues,
     merchCart: CartItem[] = [],
+    currency: Currency = "NGN",
   ): Promise<string> {
     const baseAmount = resolveDistancePrice(values.distance);
     if (!baseAmount) {
       throw new Error(`No price configured for distance "${values.distance}"`);
     }
-    const merchAmount = cartTotal(merchCart);
-    const amount = baseAmount + merchAmount;
+    const merchAmountNgn = cartTotal(merchCart);
+    const amountNgn = baseAmount + merchAmountNgn;
+
+    const rate = currency === "USD" ? await getUsdToNgnRate() : 1;
+    const amount = convertAmount(amountNgn, currency, rate);
+    // Snapshotted in the same resolved currency as `amount` — it's
+    // later paired with that same currency when the merch-only slice
+    // is recorded as its own shop order (see recordPaidRegistration),
+    // so the two must never end up in different currencies.
+    const merchAmount = convertAmount(merchAmountNgn, currency, rate);
 
     const refCode = `EKO170-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
     const meta: Record<string, string> = {
       ...values,
       refCode,
       amount: String(amount),
+      currency,
       ...(merchCart.length > 0
         ? { merchCartJson: JSON.stringify(merchCart), merchTotal: String(merchAmount) }
         : {}),
@@ -52,7 +67,7 @@ export const RegisterService = {
     return gateway.initiatePayment({
       txRef: refCode,
       amount,
-      currency: "NGN",
+      currency,
       email: values.email,
       name: `${values.firstName} ${values.lastName}`,
       phone: values.phone,
@@ -87,7 +102,7 @@ export const RegisterService = {
     const expectedAmount = Number(meta.amount);
     if (
       !expectedAmount ||
-      transaction.currency !== "NGN" ||
+      transaction.currency !== (meta.currency ?? "NGN") ||
       transaction.amount < expectedAmount ||
       transaction.reference !== meta.refCode
     ) {

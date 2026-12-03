@@ -15,13 +15,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { shopCheckoutAction } from "../server/actions";
 import { useShopCart } from "./shop-cart-provider";
+import { convertAmount, formatMoney } from "../../lib/currency";
+import { useCurrency } from "../../lib/client/use-currency";
 
 const inputClassName =
   "h-auto rounded-[10px] border-brand-cream-border px-4 py-3 font-sans text-[15px] text-brand-teal focus-visible:border-brand-green focus-visible:ring-brand-green/12";
-
-function formatNaira(amount: number) {
-  return `₦${amount.toLocaleString("en-NG")}`;
-}
 
 export function ShopCartSheet({
   prefilledEmail,
@@ -29,6 +27,7 @@ export function ShopCartSheet({
   prefilledEmail?: string;
 }) {
   const { items, removeItem, updateQuantity, total, isOpen, setOpen } = useShopCart();
+  const { currency, rate } = useCurrency();
   const [email, setEmail] = useState(prefilledEmail ?? "");
   const [name, setName] = useState("");
   const [state, formAction, isPending] = useActionState(shopCheckoutAction, null);
@@ -45,7 +44,7 @@ export function ShopCartSheet({
   const canCheckout = items.length > 0 && name.trim().length > 0;
 
   function submitCheckout() {
-    startTransition(() => formAction({ cart: items, email, name }));
+    startTransition(() => formAction({ cart: items, email, name, currency }));
   }
 
   return (
@@ -120,7 +119,10 @@ export function ShopCartSheet({
                       </button>
                     </div>
                     <span className="font-sans text-sm font-semibold text-brand-green">
-                      {formatNaira(item.priceValue * item.quantity)}
+                      {formatMoney(
+                        convertAmount(item.priceValue * item.quantity, currency, rate),
+                        currency,
+                      )}
                     </span>
                   </div>
                 </div>
@@ -133,7 +135,7 @@ export function ShopCartSheet({
           <div className="mb-3 flex items-center justify-between">
             <span className="font-sans text-sm font-semibold text-gray-500">Total</span>
             <span className="font-heading text-xl font-extrabold text-brand-teal">
-              {formatNaira(total)}
+              {formatMoney(convertAmount(total, currency, rate), currency)}
             </span>
           </div>
 
@@ -170,7 +172,9 @@ export function ShopCartSheet({
             onClick={submitCheckout}
             className="inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-brand-green px-6 py-3.5 font-sans text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {isPending ? "Redirecting…" : `Pay ${formatNaira(total)}`}
+            {isPending
+              ? "Redirecting…"
+              : `Pay ${formatMoney(convertAmount(total, currency, rate), currency)}`}
           </button>
           {!canCheckout && items.length > 0 && (
             <p className="mt-2 font-sans text-xs text-gray-400">

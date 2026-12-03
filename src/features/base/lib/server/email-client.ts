@@ -1,6 +1,7 @@
 import "server-only";
 import { Resend } from "resend";
 import { EMAIL_FROM, EMAIL_REPLY_TO, RESEND_API_KEY } from "../constants";
+import { formatMoney, type Currency } from "../currency";
 
 export type RegistrationConfirmationEmail = {
   to: string;
@@ -179,11 +180,8 @@ export type ShopOrderConfirmationEmail = {
   refCode: string;
   items: string; // human-readable summary, e.g. from describeCartItem
   amount: number;
+  currency: Currency;
 };
-
-function formatNaira(amount: number) {
-  return `₦${amount.toLocaleString("en-NG")}`;
-}
 
 function buildShopOrderHtml(data: ShopOrderConfirmationEmail) {
   return `<!doctype html>
@@ -215,7 +213,7 @@ function buildShopOrderHtml(data: ShopOrderConfirmationEmail) {
                   </tr>
                   <tr>
                     <td style="padding:12px 16px;color:#888;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;border-top:1px solid #e5e7eb;">Amount paid</td>
-                    <td style="padding:12px 16px;color:#0f3a44;font-size:14px;font-weight:700;text-align:right;border-top:1px solid #e5e7eb;">${formatNaira(data.amount)}</td>
+                    <td style="padding:12px 16px;color:#0f3a44;font-size:14px;font-weight:700;text-align:right;border-top:1px solid #e5e7eb;">${formatMoney(data.amount, data.currency)}</td>
                   </tr>
                 </table>
                 <p style="margin:0 0 24px;color:#444;font-size:15px;line-height:1.6;">
@@ -249,7 +247,7 @@ function buildShopOrderText(data: ShopOrderConfirmationEmail) {
     "",
     `Order reference: ${data.refCode}`,
     `Items: ${data.items}`,
-    `Amount paid: ${formatNaira(data.amount)}`,
+    `Amount paid: ${formatMoney(data.amount, data.currency)}`,
     "",
     "We'll be in touch with delivery/collection details closer to race day. Please retain this email and your order reference.",
     "",
