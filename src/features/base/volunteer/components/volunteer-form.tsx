@@ -1,7 +1,12 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useState } from "react";
-import { useForm, type FieldError, type UseFormRegister } from "react-hook-form";
+import {
+  useForm,
+  useWatch,
+  type FieldError,
+  type UseFormRegister,
+} from "react-hook-form";
 import { toast } from "sonner";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -81,13 +86,14 @@ function VolunteerFormInner({ onReset }: { onReset: () => void }) {
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     formState: { errors },
   } = useForm<VolunteerFormValues>({
     defaultValues: state?.status === "error" ? state.values : undefined,
   });
 
-  const inCommunity = watch("inCommunity");
+  // useWatch, not form.watch() — see registration-form.tsx for why.
+  const inCommunity = useWatch({ control, name: "inCommunity" });
 
   useEffect(() => {
     if (state?.status === "success") {

@@ -5,6 +5,8 @@ import { X } from "lucide-react";
 import { ProductCard } from "../../shop/components/product-card";
 import { ProductDetailSheet } from "../../shop/components/product-detail-sheet";
 import type { CartItem, ShopProduct } from "../../shop/types";
+import { convertAmount, formatMoney } from "../../lib/currency";
+import { useCurrency } from "../../lib/client/use-currency";
 
 type Props = {
   products: ShopProduct[];
@@ -25,6 +27,7 @@ function MerchUpsellSection({
 }: Props) {
   const [selected, setSelected] = useState<ShopProduct | null>(null);
   const [open, setOpen] = useState(false);
+  const { currency, rate } = useCurrency();
 
   function handleAdd(item: CartItem) {
     onAddToCart(item);
@@ -74,7 +77,7 @@ function MerchUpsellSection({
               </div>
               <div className="flex items-center gap-3">
                 <span className="font-sans text-sm font-semibold text-brand-green">
-                  ₦{item.priceValue.toLocaleString("en-NG")}
+                  {formatMoney(convertAmount(item.priceValue, currency, rate), currency)}
                 </span>
                 <button
                   type="button"

@@ -1,4 +1,8 @@
+"use client";
+
 import Image from "next/image";
+import { convertAmount, formatMoney } from "../../lib/currency";
+import { useCurrency } from "../../lib/client/use-currency";
 import type { ShopProduct } from "../types";
 
 // Compact: a small thumbnail + name + price, no description/category
@@ -14,6 +18,19 @@ export function ProductCard({
   onViewDetails?: () => void;
   compact?: boolean;
 }) {
+  const { currency, rate } = useCurrency();
+  const price = formatMoney(
+    convertAmount(product.priceValue, currency, rate),
+    currency,
+  );
+  const savings =
+    product.savingsValue !== undefined
+      ? `Save ${formatMoney(
+          convertAmount(product.savingsValue, currency, rate),
+          currency,
+        )} vs buying separately`
+      : undefined;
+
   if (compact) {
     return (
       <button
@@ -37,11 +54,11 @@ export function ProductCard({
             {product.name}
           </div>
           <div className="font-sans text-[11px] font-semibold text-brand-green">
-            {product.price}
+            {price}
           </div>
-          {product.savings && (
+          {savings && (
             <div className="line-clamp-1 font-sans text-[9px] font-semibold text-brand-yellow">
-              {product.savings}
+              {savings}
             </div>
           )}
         </div>
@@ -76,12 +93,12 @@ export function ProductCard({
         )}
         <div className="flex items-baseline gap-2">
           <span className="font-sans text-base font-semibold text-brand-green">
-            {product.price}
+            {price}
           </span>
         </div>
-        {product.savings && (
+        {savings && (
           <div className="mt-1 font-sans text-xs font-semibold text-brand-yellow">
-            {product.savings}
+            {savings}
           </div>
         )}
 

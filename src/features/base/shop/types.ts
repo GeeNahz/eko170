@@ -34,7 +34,10 @@ export type ShopProduct = {
   image: string;
   category: string;
   description?: string;
-  savings?: string;
+  // Raw NGN figure — the displayed "Save ₦X / $X vs buying separately"
+  // sentence is built at render time so it responds to the currency
+  // toggle, same as `priceValue`.
+  savingsValue?: number;
   sizeGuides: SizeGuide[];
 };
 

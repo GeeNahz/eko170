@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import type { ActionResponse } from "@/lib/types";
 import { ShopService } from "./service";
 import type { CartItem } from "../types";
+import type { Currency } from "../../lib/currency";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -11,6 +12,7 @@ export type ShopCheckoutInput = {
   cart: CartItem[];
   email: string;
   name: string;
+  currency: Currency;
 };
 
 export async function shopCheckoutAction(
@@ -33,6 +35,7 @@ export async function shopCheckoutAction(
       input.cart,
       input.email.trim(),
       input.name.trim(),
+      input.currency,
     );
   } catch (error) {
     console.error("[shop] checkout initiation failed", error);

@@ -17,6 +17,10 @@ export const FLUTTERWAVE_SECRET_KEY = process.env.FLUTTERWAVE_SECRET_KEY;
 export const FLUTTERWAVE_SECRET_HASH = process.env.FLUTTERWAVE_SECRET_HASH;
 export const PAYSTACK_SECRET_KEY = process.env.PAYSTACK_SECRET_KEY;
 
+// ExchangeRate-API (exchangerate-api.com) — live NGN/USD rate for the
+// currency toggle. See lib/server/fx.ts.
+export const EXCHANGE_RATE_API_KEY = process.env.EXCHANGE_RATE_API_KEY;
+
 // Resend — sends the registration confirmation email once payment is
 // verified. See lib/server/email-client.ts.
 export const RESEND_API_KEY = process.env.RESEND_API_KEY;

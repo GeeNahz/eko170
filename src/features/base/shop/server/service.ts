@@ -3,6 +3,8 @@ import { getSheetRows, postToSheet } from "../../lib/server/sheets-client";
 import { getActiveGateway } from "../../lib/server/payment";
 import { sendShopOrderConfirmationEmail } from "../../lib/server/email-client";
 import { SITE_URL } from "../../lib/constants";
+import { getUsdToNgnRate } from "../../lib/server/fx";
+import { convertAmount, type Currency } from "../../lib/currency";
 import { buildGuideStockMeta, stockKey } from "../lib/size-guides";
 import { STUB_PRODUCTS } from "../stubs";
 import type { CartItem, ShopProduct } from "../types";
@@ -109,16 +111,23 @@ export const ShopService = {
   // Standalone /shop checkout — mirrors
   // RegisterService.initiateRegistrationPayment. The whole cart rides
   // along as gateway meta (JSON-encoded, since a cart is variable
-  // length); nothing is persisted before the rider pays.
+  // length); nothing is persisted before the rider pays. The resolved
+  // amount AND currency are snapshotted into `meta` here, at
+  // initiation time — verification must check against this snapshot,
+  // not re-resolve either from scratch (see verifyShopPurchase).
   async initiateShopPurchase(
     cart: CartItem[],
     email: string,
     name: string,
+    currency: Currency = "NGN",
   ): Promise<string> {
-    const amount = cartTotal(cart);
-    if (!amount) {
+    const amountNgn = cartTotal(cart);
+    if (!amountNgn) {
       throw new Error("Cannot initiate a shop purchase with an empty cart");
     }
+
+    const rate = currency === "USD" ? await getUsdToNgnRate() : 1;
+    const amount = convertAmount(amountNgn, currency, rate);
 
     const refCode = `${SHOP_REF_PREFIX}${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
     const meta: Record<string, string> = {
@@ -126,6 +135,7 @@ export const ShopService = {
       email,
       name,
       amount: String(amount),
+      currency,
       cartJson: JSON.stringify(cart),
       source: "shop",
     };
@@ -134,7 +144,7 @@ export const ShopService = {
     return gateway.initiatePayment({
       txRef: refCode,
       amount,
-      currency: "NGN",
+      currency,
       email,
       name,
       phone: "",
@@ -160,7 +170,7 @@ export const ShopService = {
     const expectedAmount = Number(meta.amount);
     if (
       !expectedAmount ||
-      transaction.currency !== "NGN" ||
+      transaction.currency !== (meta.currency ?? "NGN") ||
       transaction.amount < expectedAmount ||
       transaction.reference !== meta.refCode
     ) {
@@ -237,6 +247,10 @@ export const ShopService = {
       refCode: data.refCode,
       items,
       amount: data.amount,
+      // Always literally "NGN" or "USD" here — that's the only pair
+      // this app ever sends to a gateway, and both gateways echo back
+      // exactly what they were sent.
+      currency: data.currency as Currency,
     });
   },
 };
