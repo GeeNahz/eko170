@@ -103,7 +103,18 @@ export function MobileNav({
             ),
           )}
         </nav>
-        <div className="p-4">
+        <div className="flex flex-col gap-2.5 p-4">
+          <SheetClose
+            nativeButton={false}
+            render={
+              <Link
+                href="/rider-information"
+                className="flex h-12 w-full items-center justify-center rounded-full border-2 border-brand-green font-sans text-sm font-semibold text-brand-green"
+              />
+            }
+          >
+            Rider Information
+          </SheetClose>
           <SheetClose
             nativeButton={false}
             render={

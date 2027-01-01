@@ -138,20 +138,27 @@ export function NavBar({ registration }: { registration: RegistrationConfig }) {
             })}
         </div>
 
-        <motion.div
-          style={{ x: magnetic.x, y: magnetic.y }}
-          onMouseMove={magnetic.onMouseMove}
-          onMouseLeave={magnetic.onMouseLeave}
-          className="hidden shrink-0 lg:block"
-        >
+        <div className="hidden shrink-0 items-center gap-3 lg:flex">
           <Link
-            href={registration.href}
-            className="inline-flex h-15 items-center justify-center gap-2.5 rounded-full border border-white/60 bg-linear-100 from-brand-teal via-brand-green to-brand-yellow px-6 font-sans text-[15px] font-semibold text-white shadow-[0_8px_24px_rgba(22,163,74,0.28)]"
+            href="/rider-information"
+            className="inline-flex h-15 items-center justify-center rounded-full border-2 border-brand-green px-6 font-sans text-[15px] font-semibold text-brand-green"
           >
-            {registration.label}
-            <ArrowRight className="size-4" />
+            Rider Information
           </Link>
-        </motion.div>
+          <motion.div
+            style={{ x: magnetic.x, y: magnetic.y }}
+            onMouseMove={magnetic.onMouseMove}
+            onMouseLeave={magnetic.onMouseLeave}
+          >
+            <Link
+              href={registration.href}
+              className="inline-flex h-15 items-center justify-center gap-2.5 rounded-full border border-white/60 bg-linear-100 from-brand-teal via-brand-green to-brand-yellow px-6 font-sans text-[15px] font-semibold text-white shadow-[0_8px_24px_rgba(22,163,74,0.28)]"
+            >
+              {registration.label}
+              <ArrowRight className="size-4" />
+            </Link>
+          </motion.div>
+        </div>
 
         <div className="flex shrink-0 items-center gap-2 lg:hidden">
           <Link
