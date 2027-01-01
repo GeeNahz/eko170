@@ -89,6 +89,12 @@ export function Hero({ registration }: { registration: RegistrationConfig }) {
                 </Link>
               </motion.div>
               <Link
+                href="/rider-information"
+                className="inline-flex items-center gap-3 rounded-full border-2 border-white/85 px-9 py-4 font-sans text-base font-semibold text-white"
+              >
+                Rider Information
+              </Link>
+              <Link
                 href="/results"
                 className="inline-flex items-center gap-3 rounded-full border-2 border-white/85 px-9 py-4 font-sans text-base font-semibold text-white"
               >
