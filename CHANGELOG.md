@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.0] - 2027-01-01
+
+### Added
+- `/rider-information` — race-weekend schedule (race-pack collection,
+  start/podium/final-sweep times), links into the existing route pages,
+  rider checklist, medals & prizes summary, and downloads for the Race
+  Rules, Prize Schedule, and a new Medal Presentation Sheet.
+- `/prizes` — full Open, Junior, and KOM/QOM prize tables (₦15,500,000
+  total) transcribed from the official Prize Schedule, plus eligibility
+  rules and the same two PDF downloads.
+- A "Rider Information" entry point beside Register in the nav, mobile
+  nav, and homepage hero; the existing footer link of the same name
+  (previously a placeholder pointing at `/routes/170`) now opens the
+  real page.
+
 ## [1.7.0] - 2026-12-03
 
 ### Added
