@@ -76,7 +76,7 @@ export const FOOTER_NAV: FooterLinkGroup[] = [
       {
         id: "footer-event-riders",
         label: "Rider Information",
-        href: "/routes/170",
+        href: "/rider-information",
       },
       { id: "footer-event-spectators", label: "Spectators", href: "/discover" },
       { id: "footer-event-volunteer", label: "Volunteer", href: "/volunteer" },
